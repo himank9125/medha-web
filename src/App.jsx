@@ -23,6 +23,7 @@ const INITIAL_FORM = {
 function App() {
   const [form, setForm] = useState(INITIAL_FORM);
   const [sameAsMobile, setSameAsMobile] = useState(false);
+  const [declarationAccepted, setDeclarationAccepted] = useState(false);
   const [photo, setPhoto] = useState(null);
   const [photoPreview, setPhotoPreview] = useState("");
   const [paymentScreenshot, setPaymentScreenshot] = useState(null);
@@ -178,6 +179,11 @@ function App() {
       nextErrors.paymentScreenshot = "Payment screenshot is required";
     }
 
+    if (!declarationAccepted) {
+      nextErrors.declaration =
+        "Please accept the declaration before submitting";
+    }
+
     setErrors(nextErrors);
     return Object.keys(nextErrors).length === 0;
   };
@@ -185,6 +191,7 @@ function App() {
   const handleReset = () => {
     setForm(INITIAL_FORM);
     setSameAsMobile(false);
+    setDeclarationAccepted(false);
     clearPhoto();
     clearPaymentScreenshot();
     setErrors({});
@@ -241,6 +248,7 @@ function App() {
       });
       setForm(INITIAL_FORM);
       setSameAsMobile(false);
+      setDeclarationAccepted(false);
       clearPhoto();
       clearPaymentScreenshot();
       setErrors({});
@@ -699,6 +707,42 @@ function App() {
                 )}
               </div>
             </div>
+          </section>
+
+          {/* Declaration */}
+          <section className="form-card">
+            <label
+              className="checkbox-row"
+              style={{ alignItems: "flex-start", gap: "0.65rem", marginTop: 0 }}
+            >
+              <input
+                type="checkbox"
+                checked={declarationAccepted}
+                onChange={(e) => {
+                  setDeclarationAccepted(e.target.checked);
+                  if (errors.declaration) {
+                    setErrors((prev) => ({ ...prev, declaration: "" }));
+                  }
+                }}
+                style={{ marginTop: "0.2rem", flexShrink: 0 }}
+              />
+              <span
+                style={{ color: "var(--text-primary)", fontSize: "0.9rem" }}
+              >
+                <strong>Declaration:</strong>
+                <br />I declare that all the information filled in above is true
+                and correct to the best of my knowledge. If any information is
+                found to be false, I will be fully responsible for it.
+              </span>
+            </label>
+            {errors.declaration && (
+              <span
+                className="field-error"
+                style={{ display: "block", marginTop: "0.5rem" }}
+              >
+                {errors.declaration}
+              </span>
+            )}
           </section>
 
           <div className="form-actions">
