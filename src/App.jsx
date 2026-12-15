@@ -17,6 +17,7 @@ const INITIAL_FORM = {
   mobileNumber: "",
   whatsappNumber: "",
   emailId: "",
+  transactionNumber: "",
 };
 
 function App() {
@@ -24,10 +25,13 @@ function App() {
   const [sameAsMobile, setSameAsMobile] = useState(false);
   const [photo, setPhoto] = useState(null);
   const [photoPreview, setPhotoPreview] = useState("");
+  const [paymentScreenshot, setPaymentScreenshot] = useState(null);
+  const [paymentPreview, setPaymentPreview] = useState("");
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [submitState, setSubmitState] = useState(null); // { type: 'success' | 'error', message: string, details?: string }
   const fileInputRef = useRef(null);
+  const paymentInputRef = useRef(null);
 
   useEffect(() => {
     return () => {
@@ -36,6 +40,14 @@ function App() {
       }
     };
   }, [photoPreview]);
+
+  useEffect(() => {
+    return () => {
+      if (paymentPreview) {
+        URL.revokeObjectURL(paymentPreview);
+      }
+    };
+  }, [paymentPreview]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -92,6 +104,38 @@ function App() {
     }
   };
 
+  const handlePaymentScreenshotChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      setErrors((prev) => ({
+        ...prev,
+        paymentScreenshot: "Please select a valid image file (PNG, JPG, JPEG).",
+      }));
+      return;
+    }
+
+    if (paymentPreview) {
+      URL.revokeObjectURL(paymentPreview);
+    }
+
+    setPaymentScreenshot(file);
+    setPaymentPreview(URL.createObjectURL(file));
+    setErrors((prev) => ({ ...prev, paymentScreenshot: "" }));
+  };
+
+  const clearPaymentScreenshot = () => {
+    if (paymentPreview) {
+      URL.revokeObjectURL(paymentPreview);
+    }
+    setPaymentScreenshot(null);
+    setPaymentPreview("");
+    if (paymentInputRef.current) {
+      paymentInputRef.current.value = "";
+    }
+  };
+
   const validate = () => {
     const nextErrors = {};
     const requiredFields = [
@@ -105,6 +149,7 @@ function App() {
       ["academicSession", "Academic session is required"],
       ["schoolName", "School name is required"],
       ["address", "Address is required"],
+      ["transactionNumber", "Transaction / UTR number is required"],
     ];
 
     for (const [field, message] of requiredFields) {
@@ -129,6 +174,10 @@ function App() {
       nextErrors.photo = "Candidate photograph is required";
     }
 
+    if (!paymentScreenshot) {
+      nextErrors.paymentScreenshot = "Payment screenshot is required";
+    }
+
     setErrors(nextErrors);
     return Object.keys(nextErrors).length === 0;
   };
@@ -137,6 +186,7 @@ function App() {
     setForm(INITIAL_FORM);
     setSameAsMobile(false);
     clearPhoto();
+    clearPaymentScreenshot();
     setErrors({});
     setSubmitState(null);
   };
@@ -158,6 +208,7 @@ function App() {
       payload.append(key, value.trim());
     });
     payload.append("photo", photo);
+    payload.append("paymentScreenshot", paymentScreenshot);
 
     setSubmitting(true);
     try {
@@ -191,6 +242,7 @@ function App() {
       setForm(INITIAL_FORM);
       setSameAsMobile(false);
       clearPhoto();
+      clearPaymentScreenshot();
       setErrors({});
     } catch (err) {
       setSubmitState({
@@ -565,6 +617,85 @@ function App() {
                 </p>
                 {errors.photo && (
                   <span className="field-error">{errors.photo}</span>
+                )}
+              </div>
+            </div>
+          </section>
+
+          {/* Section 5: Payment Details */}
+          <section className="form-card">
+            <div className="section-header">
+              <span className="section-number">5</span>
+              <h2>Payment Details</h2>
+            </div>
+
+            <div className="form-grid" style={{ marginBottom: "1.25rem" }}>
+              <div className="form-field full-width">
+                <label htmlFor="transactionNumber">
+                  Transaction / UTR Number
+                  <span className="required-star">*</span>
+                </label>
+                <input
+                  id="transactionNumber"
+                  name="transactionNumber"
+                  type="text"
+                  placeholder="e.g. UTR1234567890"
+                  value={form.transactionNumber}
+                  onChange={handleChange}
+                  className={errors.transactionNumber ? "input-error" : ""}
+                />
+                {errors.transactionNumber && (
+                  <span className="field-error">
+                    {errors.transactionNumber}
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <div className="photo-upload-area">
+              <div className="photo-preview-box">
+                {paymentPreview ? (
+                  <img src={paymentPreview} alt="Payment screenshot preview" />
+                ) : (
+                  <span>Payment Screenshot Preview</span>
+                )}
+              </div>
+
+              <div className="photo-controls">
+                <input
+                  ref={paymentInputRef}
+                  id="paymentScreenshot"
+                  name="paymentScreenshot"
+                  type="file"
+                  accept="image/*"
+                  onChange={handlePaymentScreenshotChange}
+                  className="file-input-hidden"
+                />
+                <div className="file-buttons">
+                  <label htmlFor="paymentScreenshot" className="btn-upload">
+                    {paymentScreenshot
+                      ? "Change Screenshot"
+                      : "Upload Payment Screenshot"}
+                  </label>
+                  {paymentScreenshot && (
+                    <button
+                      type="button"
+                      className="btn-clear"
+                      onClick={clearPaymentScreenshot}
+                    >
+                      Remove
+                    </button>
+                  )}
+                </div>
+                <p className="helper-text">
+                  {paymentScreenshot
+                    ? `Selected: ${paymentScreenshot.name}`
+                    : "Upload a screenshot of your fee payment (JPG, PNG, JPEG)."}
+                </p>
+                {errors.paymentScreenshot && (
+                  <span className="field-error">
+                    {errors.paymentScreenshot}
+                  </span>
                 )}
               </div>
             </div>
