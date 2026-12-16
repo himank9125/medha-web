@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import paymentQr from "./assets/payment-qr.png";
 import "./App.css";
 
 const API_URL = "https://medha-client.onrender.com/api/students/register";
@@ -8,9 +9,11 @@ const INITIAL_FORM = {
   fatherName: "",
   motherName: "",
   gender: "",
-  facultyStream: "",
-  studentClass: "",
-  medium: "",
+  studentDob: "",
+  facultyStream: "Science",
+  facultySubjects: "",
+  studentClass: "12th",
+  medium: "English",
   academicSession: "2026-2027",
   schoolName: "",
   address: "",
@@ -144,7 +147,9 @@ function App() {
       ["fatherName", "Father's name is required"],
       ["motherName", "Mother's name is required"],
       ["gender", "Please select gender"],
+      ["studentDob", "Date of birth is required"],
       ["facultyStream", "Please select faculty / stream"],
+      ["facultySubjects", "Faculty subjects are required"],
       ["studentClass", "Please select class"],
       ["medium", "Please select medium"],
       ["academicSession", "Academic session is required"],
@@ -374,6 +379,23 @@ function App() {
                   <span className="field-error">{errors.motherName}</span>
                 )}
               </div>
+
+              <div className="form-field">
+                <label htmlFor="studentDob">
+                  Date of Birth<span className="required-star">*</span>
+                </label>
+                <input
+                  id="studentDob"
+                  name="studentDob"
+                  type="date"
+                  value={form.studentDob}
+                  onChange={handleChange}
+                  className={errors.studentDob ? "input-error" : ""}
+                />
+                {errors.studentDob && (
+                  <span className="field-error">{errors.studentDob}</span>
+                )}
+              </div>
             </div>
           </section>
 
@@ -407,6 +429,24 @@ function App() {
               </div>
 
               <div className="form-field">
+                <label htmlFor="facultySubjects">
+                  Faculty Subjects<span className="required-star">*</span>
+                </label>
+                <input
+                  id="facultySubjects"
+                  name="facultySubjects"
+                  type="text"
+                  placeholder="e.g. Physics, Chemistry, Mathematics"
+                  value={form.facultySubjects}
+                  onChange={handleChange}
+                  className={errors.facultySubjects ? "input-error" : ""}
+                />
+                {errors.facultySubjects && (
+                  <span className="field-error">{errors.facultySubjects}</span>
+                )}
+              </div>
+
+              <div className="form-field">
                 <label htmlFor="studentClass">
                   Class<span className="required-star">*</span>
                 </label>
@@ -416,6 +456,7 @@ function App() {
                   value={form.studentClass}
                   onChange={handleChange}
                   className={errors.studentClass ? "input-error" : ""}
+                  disabled
                 >
                   <option value="">Select Class</option>
                   <option value="10th">10th</option>
@@ -459,6 +500,7 @@ function App() {
                   value={form.academicSession}
                   onChange={handleChange}
                   className={errors.academicSession ? "input-error" : ""}
+                  disabled
                 />
                 {errors.academicSession && (
                   <span className="field-error">{errors.academicSession}</span>
@@ -635,6 +677,60 @@ function App() {
             <div className="section-header">
               <span className="section-number">5</span>
               <h2>Payment Details</h2>
+            </div>
+
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "1.25rem",
+                flexWrap: "wrap",
+                padding: "1rem",
+                marginBottom: "1.25rem",
+                backgroundColor: "var(--bg-muted)",
+                border: "1px solid #e2e8f0",
+                borderRadius: "var(--radius-md)",
+              }}
+            >
+              <img
+                src={paymentQr}
+                alt="Scan QR code to pay Rs 30"
+                style={{
+                  width: "160px",
+                  height: "160px",
+                  objectFit: "contain",
+                  backgroundColor: "#ffffff",
+                  padding: "0.4rem",
+                  borderRadius: "var(--radius-sm)",
+                  border: "1px solid var(--border-color)",
+                  flexShrink: 0,
+                }}
+              />
+              <div style={{ flex: 1, minWidth: "220px" }}>
+                <p
+                  style={{
+                    margin: "0 0 0.35rem",
+                    fontWeight: 700,
+                    fontSize: "1rem",
+                    color: "var(--text-primary)",
+                  }}
+                >
+                  Application Fee: Rs 30
+                </p>
+                <p
+                  style={{
+                    margin: 0,
+                    fontSize: "0.88rem",
+                    color: "var(--text-secondary)",
+                    lineHeight: 1.5,
+                  }}
+                >
+                  Scan the QR code using any UPI app to pay{" "}
+                  <strong>Rs 30</strong>. After completing the payment, enter
+                  the <strong>Transaction / UTR Number</strong> and upload your{" "}
+                  <strong>Payment Screenshot</strong> below.
+                </p>
+              </div>
             </div>
 
             <div className="form-grid" style={{ marginBottom: "1.25rem" }}>
