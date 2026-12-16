@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import paymentQr from "./assets/payment-qr.png";
+import StudentsList from "./StudentsList";
 import "./App.css";
 
 const API_URL = "https://medha-client.onrender.com/api/students/register";
@@ -24,6 +25,9 @@ const INITIAL_FORM = {
 };
 
 function App() {
+  const [currentPath, setCurrentPath] = useState(
+    () => window.location.pathname,
+  );
   const [form, setForm] = useState(INITIAL_FORM);
   const [sameAsMobile, setSameAsMobile] = useState(false);
   const [declarationAccepted, setDeclarationAccepted] = useState(false);
@@ -36,6 +40,18 @@ function App() {
   const [submitState, setSubmitState] = useState(null); // { type: 'success' | 'error', message: string, details?: string }
   const fileInputRef = useRef(null);
   const paymentInputRef = useRef(null);
+
+  useEffect(() => {
+    const onPopState = () => setCurrentPath(window.location.pathname);
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
+  const navigate = (path) => {
+    if (path === currentPath) return;
+    window.history.pushState({}, "", path);
+    setCurrentPath(path);
+  };
 
   useEffect(() => {
     return () => {
@@ -276,11 +292,68 @@ function App() {
             Academic Session 2026–2027 • Fill in all required candidate details
             accurately
           </p>
+          {currentPath === "/fczgecosyckn" && (
+            <nav
+              style={{
+                display: "flex",
+                gap: "0.65rem",
+                marginTop: "0.75rem",
+                flexWrap: "wrap",
+              }}
+            >
+              <button
+                type="button"
+                onClick={() => navigate("/")}
+                style={{
+                  padding: "0.4rem 0.9rem",
+                  borderRadius: "999px",
+                  border: "1px solid rgba(255, 255, 255, 0.3)",
+                  background:
+                    currentPath !== "/fczgecosyckn"
+                      ? "#ffffff"
+                      : "rgba(255, 255, 255, 0.12)",
+                  color:
+                    currentPath !== "/fczgecosyckn"
+                      ? "var(--brand-primary)"
+                      : "#ffffff",
+                  fontWeight: 600,
+                  fontSize: "0.85rem",
+                  cursor: "pointer",
+                }}
+              >
+                Application Form
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate("/fczgecosyckn")}
+                style={{
+                  padding: "0.4rem 0.9rem",
+                  borderRadius: "999px",
+                  border: "1px solid rgba(255, 255, 255, 0.3)",
+                  background:
+                    currentPath === "/fczgecosyckn"
+                      ? "#ffffff"
+                      : "rgba(255, 255, 255, 0.12)",
+                  color:
+                    currentPath === "/fczgecosyckn"
+                      ? "var(--brand-primary)"
+                      : "#ffffff",
+                  fontWeight: 600,
+                  fontSize: "0.85rem",
+                  cursor: "pointer",
+                }}
+              >
+                All Students
+              </button>
+            </nav>
+          )}
         </div>
       </header>
 
       <main className="main-container">
-        {submitState ? (
+        {currentPath === "/fczgecosyckn" ? (
+          <StudentsList />
+        ) : submitState ? (
           <section
             className="form-card"
             role="status"
